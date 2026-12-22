@@ -368,6 +368,29 @@ def result_rows(conn: sqlite3.Connection, upto: Optional[int] = None) -> List[Di
              "own_first_votes": r["own_first_votes"]} for r in rows]
 
 
+def gift_stats(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
+    """Admin only: everyone by how well the gift they brought ranked, best first.
+
+    Same rule as the draft (average rank, then first-place votes); exact ties share a place.
+    `choice` is where the gift they received was on their own list (None = kept their own).
+    """
+    descriptions = {g["number"]: g["description"] for g in public_gifts(conn)}
+    rankings = all_rankings(conn)
+
+    def score(r):
+        return (r["own_avg_rank"], -r["own_first_votes"])
+
+    rows = sorted(result_rows(conn), key=lambda r: score(r) + (r["own_gift_number"],))
+    scores = [score(r) for r in rows]
+    return [{"place": scores.index(score(r)) + 1, "tied": scores.count(score(r)) > 1,
+             "name": r["name"], "own_gift_number": r["own_gift_number"],
+             "own_description": descriptions.get(r["own_gift_number"]),
+             "own_avg_rank": r["own_avg_rank"], "own_first_votes": r["own_first_votes"],
+             "received_number": r["gift_number"], "received_description": r["description"],
+             "choice": None if r["got_own"]
+             else rankings[r["person_id"]].index(r["gift_number"]) + 1} for r in rows]
+
+
 PUBLIC_PICK_KEYS = ("pick", "name", "gift_number", "description", "brought_by", "got_own")
 
 
@@ -591,15 +614,17 @@ def admin_state():
         gift_list = [{"number": r[0], "description": r[1], "owner": r[2]} for r in conn.execute(
             "SELECT g.number, g.description, p.name FROM gift g"
             " JOIN person p ON p.id = g.owner_id ORDER BY g.number")]
-        results = None
+        results = stats = None
         if ev["phase"] == "reveal":
+            stats = gift_stats(conn)
             results = [{k: v for k, v in r.items() if k != "person_id"}
                        for r in result_rows(conn)]
         return jsonify({
             "version": ev["version"], "phase": ev["phase"], "reveal_step": ev["reveal_step"],
             "local_url": current_app.config["LOCAL_URL"],
             "local_ip_url": current_app.config["LOCAL_IP_URL"],
-            "people": people, "gifts": gift_list, "counts": counts(conn), "results": results})
+            "people": people, "gifts": gift_list, "counts": counts(conn), "results": results,
+            "stats": stats})
 
 
 # Admin actions: each takes (conn, event_row) inside a write transaction.
@@ -651,12 +676,19 @@ def act_unlock(conn, ev):
     conn.execute("UPDATE event SET phase = 'ranking' WHERE id = 1")
 
 
+def shuffle_reveal(pairs: List[Any]) -> None:
+    """Randomize the reveal in place, so its order says nothing about whose gift ranked where."""
+    random.shuffle(pairs)
+
+
 def act_run_draft(conn, ev):
     require_phase(ev, "locked")
     parts = draft_participants(conn)
     scores, first_votes, order, allocations, gift_to_owner = draft_logic.compute_draft(parts)
     conn.execute("DELETE FROM result")
-    for pick, (person, alloc) in enumerate(zip(order, allocations), start=1):
+    reveal = list(zip(order, allocations))   # draft order: best-ranked gift's owner first
+    shuffle_reveal(reveal)                   # stored once, so the reveal order never changes
+    for pick, (person, alloc) in enumerate(reveal, start=1):
         own = person["gift_num"]
         conn.execute(
             "INSERT INTO result (pick, person_id, gift_number, got_own, own_gift_number,"

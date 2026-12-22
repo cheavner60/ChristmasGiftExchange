@@ -393,16 +393,30 @@
       note ? h('div', { class: 'tv-note', text: note }) : null);
   }
 
+  var RULES = [
+    'Rank every gift except your own, favorite first.',
+    'The best-ranked gift earns its owner the first choice, the next best goes second, and so on.',
+    'On your turn, you automatically get the highest gift on your list that’s still available.'
+  ];
+
+  function rulesView(title, sub) {
+    return h('div', { class: 'tv-center with-rules' },
+      h('div', { class: 'tv-title', text: title }),
+      sub ? h('div', { class: 'tv-sub', text: sub }) : null,
+      h('div', { class: 'ornament', 'aria-hidden': 'true' }, h('span', { text: '◆' })),
+      h('div', { class: 'tv-kicker', text: 'How it works' }),
+      h('ol', { class: 'tv-rules' }, RULES.map(function (r) { return h('li', { text: r }); })));
+  }
+
   function viewLocked(s) {
     var c = s.counts || {};
     var n = typeof c.participants === 'number' ? c.participants : 0;
-    return centerView(null, 'Rankings are in!', 'The draft is about to begin.',
-      n ? n + ' people · ' + n + ' gifts' : null);
+    return rulesView('Rankings are in!', n ? n + ' people · ' + n + ' gifts' : null);
   }
 
   function heroFor(p, step, total, animate) {
     var inner = h('div', { class: 'hero-inner' + (animate ? ' animate' : '') },
-      h('div', { class: 'h-kicker' }, 'Pick ' + p.pick, h('span', { class: 'h-of', text: ' of ' + total })),
+      h('div', { class: 'h-kicker' }, 'Reveal ' + p.pick, h('span', { class: 'h-of', text: ' of ' + total })),
       h('div', { class: 'h-name fx-line', text: p.name }),
       p.got_own
         ? h('div', { class: 'h-gets' }, 'keeps their own gift — ', h('span', { class: 'gno', text: 'Gift #' + p.gift_number }))
@@ -444,8 +458,8 @@
       lastStep = step;
       holdUntil = 0;
       lastHeroPick = null;
-      return { label: 'The draft', node: centerView(null, 'The draft is about to begin',
-        'Whoever brought the most-wanted gift picks first.', total ? total + ' picks' : null) };
+      return { label: 'The draft', node: rulesView('The draft is about to begin',
+        'Picks are revealed in random order.') };
     }
 
     var latest = picks[step - 1];
@@ -483,7 +497,7 @@
         fitGrid(list, { minFs: 1.45, maxFs: 2.3, gap: 0.35, maxCols: 2, rowEm: 1.9, minRowEm: 1.55, aspect: 10, colMajor: true,
           fallbacks: ['nodesc', 'wrapnames'], fallbackOpts: { wrapnames: { rowEm: 2.8, minRowEm: 2.5 } } });
       });
-      nodes.push(h('aside', { class: 'earlier' }, h('h3', { text: 'Earlier picks' }), list));
+      nodes.push(h('aside', { class: 'earlier' }, h('h3', { text: 'Revealed so far' }), list));
     }
     var cls = 'v-reveal' + (earlier.length ? ' has-earlier' : '') + (earlier.length > 10 ? ' many' : '');
     return { label: 'The draft · ' + step + ' of ' + total, node: h('div', { class: cls }, nodes) };

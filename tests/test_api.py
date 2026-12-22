@@ -827,7 +827,9 @@ def assert_draft_follows_rules(results, rankings, gift_of):
 
 
 @pytest.mark.parametrize("seed", [1, 2, 3, 4, 5])
-def test_full_party(app, admin, seed):
+def test_full_party(app, admin, seed, monkeypatch):
+    # Reveal in draft order here, so the draft rules can be checked pick by pick.
+    monkeypatch.setattr(ftd, "shuffle_reveal", lambda pairs: None)
     rng = random.Random(seed)
     names = (NAMES + ["Hal"])[: 6 + seed % 3]                # 6-8 guests
     phones, gift_of = {}, {}
@@ -950,6 +952,84 @@ def test_two_person_draft_and_removal_while_locked(app, admin):
     results = admin_state(admin)["results"]
     assert [r["got_own"] for r in results] == [False, False]
     assert {r["gift_number"] for r in results} == {1, 2}
+
+
+def run_with_orders(app, admin, orders):
+    """Check in one guest per entry (gift numbers 1..n), submit their rankings, run the draft."""
+    phones = party(app, admin, list(orders))
+    assert [number for _, number in phones.values()] == list(range(1, len(orders) + 1))
+    for name, order in orders.items():
+        r = phones[name][0].put("/api/ranking", json={"order": order, "submit": True})
+        assert r.status_code == 200
+    act_ok(admin, "lock")
+    act_ok(admin, "run_draft")
+    return phones
+
+
+# Gift 1 (Ann) is the clear favorite, gift 4 (Dee) is last for everyone.
+CLEAR_ORDERS = {"Ann": [2, 3, 4], "Ben": [1, 3, 4], "Cal": [1, 2, 4], "Dee": [1, 2, 3]}
+
+
+def test_reveal_order_is_shuffled_but_picks_are_unchanged(app, admin, monkeypatch):
+    monkeypatch.setattr(ftd, "shuffle_reveal", lambda pairs: pairs.reverse())
+    run_with_orders(app, admin, CLEAR_ORDERS)
+    results = admin_state(admin)["results"]
+    # Draft order is Ann, Ben, Cal, Dee; only the reveal order is different.
+    assert [(r["pick"], r["name"], r["gift_number"]) for r in results] == [
+        (1, "Dee", 3), (2, "Cal", 4), (3, "Ben", 1), (4, "Ann", 2)]
+    act_ok(admin, "reveal_next")
+    tv = app.test_client().get("/api/tv/state").get_json()["reveal"]["picks"]
+    assert [p["name"] for p in tv] == ["Dee"]
+    assert admin_state(admin)["results"] == results          # stored, not reshuffled
+
+
+def test_shuffle_reveal_really_shuffles():
+    seen = set()
+    for _ in range(200):
+        pairs = [1, 2, 3, 4]
+        ftd.shuffle_reveal(pairs)
+        assert sorted(pairs) == [1, 2, 3, 4]
+        seen.add(pairs[0])
+    assert seen == {1, 2, 3, 4}
+
+
+def test_admin_stats_places_and_choices(app, admin):
+    assert admin_state(admin)["stats"] is None
+    run_with_orders(app, admin, CLEAR_ORDERS)
+    stats = admin_state(admin)["stats"]
+    assert [(s["place"], s["tied"], s["name"], s["own_gift_number"], s["own_first_votes"],
+             s["received_number"], s["choice"]) for s in stats] == [
+        (1, False, "Ann", 1, 3, 2, 1),
+        (2, False, "Ben", 2, 1, 1, 1),
+        (3, False, "Cal", 3, 0, 4, 3),
+        (4, False, "Dee", 4, 0, 3, 3)]
+    assert [s["own_avg_rank"] for s in stats] == pytest.approx([1, 5 / 3, 7 / 3, 3])
+
+
+def test_admin_stats_when_someone_keeps_their_own_gift(app, admin):
+    # Ann takes 2, Ben takes 3, Cal takes 1, so only Dee's own gift is left for Dee.
+    run_with_orders(app, admin, {"Ann": [2, 3, 4], "Ben": [3, 1, 4],
+                                 "Cal": [1, 2, 4], "Dee": [1, 2, 3]})
+    stats = admin_state(admin)["stats"]
+    assert [(s["place"], s["name"], s["received_number"], s["choice"]) for s in stats] == [
+        (1, "Ann", 2, 1), (2, "Ben", 3, 1), (3, "Cal", 1, 1), (4, "Dee", 4, None)]
+
+
+def test_admin_stats_ties_share_a_place(app, admin):
+    run_with_orders(app, admin, {"Ann": [2, 3], "Ben": [3, 1], "Cal": [1, 2]})
+    stats = admin_state(admin)["stats"]
+    assert [(s["place"], s["tied"], s["own_avg_rank"]) for s in stats] == [(1, True, 1.5)] * 3
+
+
+def test_stats_never_reach_guests_or_tv(app, admin):
+    phones = run_with_orders(app, admin, CLEAR_ORDERS)
+    for _ in range(5):
+        for payload in [state(c) for c, _ in phones.values()] + [
+                app.test_client().get("/api/tv/state").get_json()]:
+            text = json.dumps(payload)
+            for secret in ("stats", "avg", "votes", "place", "choice", "own_gift"):
+                assert secret not in text
+        act_ok(admin, "reveal_next")
 
 
 def test_results_txt_404_before_draft(admin):
