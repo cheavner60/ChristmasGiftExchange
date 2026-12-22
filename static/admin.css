@@ -109,8 +109,6 @@ table.results { width: 100%; border-collapse: collapse; font-size: .88rem; line-
 .results td.nm { font-weight: 650; width: 28%; }
 .results td.gets .from { display: block; color: var(--ink-soft); font-size: .8rem; margin-top: 2px; }
 .results .gno { font-weight: 750; color: var(--pine); font-variant-numeric: tabular-nums; }
-.results td.stats { white-space: nowrap; width: 4.6em; }
-.results td.stats .stat { display: block; color: var(--ink-soft); font-size: .78rem; }
 .results tr.revealed td { background: var(--pine-tint); }
 .results tr.revealed td.pick::after { content: " ✓"; color: var(--pine); }
 .results tr.next td { background: var(--gold-tint); }
@@ -118,6 +116,17 @@ table.results { width: 100%; border-collapse: collapse; font-size: .88rem; line-
   content: "Next"; display: block; font-size: .62rem; letter-spacing: .05em; text-transform: uppercase; color: #7a5a14;
 }
 .btn.download { text-decoration: none; }
+
+/* Gift rankings */
+#stats-panel { margin-top: 14px; }
+.stats-table { min-width: 720px; }
+.stats-table td.nm { width: auto; }
+.stats-table td.pick { width: auto; }
+.stats-table td.num { font-variant-numeric: tabular-nums; }
+.stats-table td.choice { white-space: nowrap; }
+@media (min-width: 900px) {   /* on a computer, let this card be wider than the column */
+  #stats-card { position: relative; left: 50%; width: min(960px, calc(100vw - 48px)); transform: translateX(-50%); }
+}
 
 /* Add form */
 #add-hint:not(.hidden) { background: var(--gold-tint); color: #5d4510; padding: 10px 12px; border-radius: var(--radius-sm); }

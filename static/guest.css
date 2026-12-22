@@ -389,3 +389,11 @@ body.has-actionbar .status-line { bottom: calc(72px + env(safe-area-inset-bottom
   .rank-item, .btn, .ctl { transition: none; }
   .rank-hint.pulse { animation: none; }
 }
+
+/* ---------- How it works ---------- */
+.rules-title { font-size: 1.2rem; margin-bottom: .4em; }
+.rules { margin: 0; padding-left: 1.4em; }
+.rules li + li { margin-top: .5em; }
+.rules li::marker { color: var(--pine); font-weight: 700; }
+.rules-more { margin: 0 0 14px; }
+.rules-more summary { padding: 12px 0; color: var(--pine); font-weight: 650; cursor: pointer; }

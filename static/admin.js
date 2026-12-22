@@ -323,6 +323,7 @@
     if (!state) return;
     renderPhase();
     renderResults();
+    renderStats();
     renderPeople();
     renderAdd();
     renderLinks();
@@ -552,21 +553,57 @@
     results.forEach(function (r, i) {
       var revealed = state.phase === 'reveal' && i < step;
       var isNext = state.phase === 'reveal' && i === step;
-      var avg = typeof r.own_avg_rank === 'number' ? r.own_avg_rank.toFixed(2) : String(r.own_avg_rank == null ? '–' : r.own_avg_rank);
-      var firsts = Number(r.own_first_votes) || 0;
       body.appendChild(h('tr', { class: (revealed ? 'revealed' : '') + (isNext ? ' next' : '') },
         h('td', { class: 'pick' }, String(r.pick)),
         h('td', { class: 'nm', text: r.name }),
         h('td', { class: 'gets' },
           h('span', { class: 'gno', text: '#' + r.gift_number }), ' ', h('span', { text: r.description || '' }),
-          h('span', { class: 'from', text: r.got_own ? 'kept their own gift' : 'from ' + (r.brought_by || '') })),
-        h('td', { class: 'stats' },
-          h('span', { class: 'gno', text: '#' + r.own_gift_number }),
-          h('span', { class: 'stat', text: avg + ' avg' }),
-          h('span', { class: 'stat', text: firsts + ' × 1st' }))
+          h('span', { class: 'from', text: r.got_own ? 'kept their own gift' : 'from ' + (r.brought_by || '') }))
       ));
     });
   }
+
+  // ---------- gift rankings (hidden until asked for) ----------
+  var statsOpen = false;
+
+  function ordinal(n) {
+    var t = n % 100;
+    if (t >= 11 && t <= 13) return n + 'th';
+    return n + ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+  }
+
+  function giftCell(number, description) {
+    return h('td', {}, h('span', { class: 'gno', text: '#' + number }), ' ', h('span', { text: description || '' }));
+  }
+
+  function renderStats() {
+    var stats = Array.isArray(state.stats) ? state.stats : [];
+    if (!stats.length) statsOpen = false;   // a new draft starts hidden again
+    $('stats-card').classList.toggle('hidden', !stats.length);
+    $('stats-panel').classList.toggle('hidden', !statsOpen);
+    $('stats-toggle').textContent = statsOpen ? 'Hide rankings' : 'Show rankings';
+    $('stats-toggle').setAttribute('aria-expanded', String(statsOpen));
+
+    var body = $('stats-body');
+    clear(body);
+    if (!statsOpen) return;
+    stats.forEach(function (r) {
+      body.appendChild(h('tr', {},
+        h('td', { class: 'pick' }, ordinal(r.place) + (r.tied ? ' (tie)' : '')),
+        h('td', { class: 'nm', text: r.name }),
+        giftCell(r.own_gift_number, r.own_description),
+        h('td', { class: 'num', text: Number(r.own_avg_rank).toFixed(2) }),
+        h('td', { class: 'num', text: String(r.own_first_votes) }),
+        giftCell(r.received_number, r.received_description),
+        h('td', { class: 'choice', text: r.choice == null ? 'Kept their own' : ordinal(r.choice) + ' choice' })
+      ));
+    });
+  }
+
+  $('stats-toggle').addEventListener('click', function () {
+    statsOpen = !statsOpen;
+    renderStats();
+  });
 
   // ---------- people ----------
   function statusChip(p) {

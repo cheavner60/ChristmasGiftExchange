@@ -39,6 +39,9 @@ Three kinds of screens:
 5. In draft order each person gets their highest-ranked gift still available.
 6. If nothing they ranked is left (only possible for the last picker) they keep their own.
 
+The draft order above decides who gets what, but the reveal is shown in a **random order** so it says
+nothing about whose gift ranked where. The TV and guest pages explain rules 1, 3 and 5 as "How it works".
+
 ## Rounds (`phase`)
 
 | phase      | meaning |
@@ -57,7 +60,8 @@ Transitions (admin only):
 - `lock`: ranking → locked. Allowed only when every **participant** (person who has a gift) has a
   submitted, complete ranking. Otherwise HTTP 400 `{"error":"not_all_ranked","missing":[names]}`.
 - `unlock`: locked → ranking.
-- `run_draft`: locked → reveal. Calls `compute_draft` once, stores results, sets `reveal_step = 0`.
+- `run_draft`: locked → reveal. Calls `compute_draft` once, shuffles the picks into a random
+  reveal order, stores results (`pick` = position in the reveal, not the draft order), sets `reveal_step = 0`.
 - `reveal_next`: in reveal, `reveal_step += 1` (max = number of picks).
 - `reveal_back`: in reveal, `reveal_step -= 1` (min 0).
 - `reset`: wipes all people, gifts, rankings, results; phase → checkin; keeps admin PIN.
@@ -197,6 +201,11 @@ for known codes.
   "results": null | [                  // after run_draft, full list regardless of reveal_step
     {"pick": 1, "name": "Ann", "gift_number": 2, "description": "...", "brought_by": "Ben",
      "got_own": false, "own_gift_number": 7, "own_avg_rank": 1.75, "own_first_votes": 3}
+  ],
+  "stats": null | [                    // reveal phase, admin only: most to least wanted gift
+    {"place": 1, "tied": false, "name": "Ann", "own_gift_number": 7, "own_description": "...",
+     "own_avg_rank": 1.75, "own_first_votes": 3, "received_number": 2, "received_description": "...",
+     "choice": 1}                      // where the received gift was on their list; null = kept own
   ]
 }
 ```
@@ -325,8 +334,9 @@ they reference `/static/base.css`, their own CSS and JS.
   Remove (confirm).
 - "Add someone without a phone" form (name + description).
 - Links section: Guest link (location.origin), TV link, backup local address(es) from state.
-- After the draft: results table (pick, name, receives #/desc, from, their gift's avg rank and first votes)
-  + "Download results" link.
+- After the draft: results table in reveal order (reveal #, name, receives #/desc, from).
+- "Gift rankings" card: `stats` as a table plus the "Download results" link, hidden behind "Show rankings"
+  on every page load.
 - Test tools (collapsed section at the bottom): Add 5 test guests · Fill test guests' rankings · Start over.
 
 ## TV UX
@@ -335,8 +345,9 @@ they reference `/static/base.css`, their own CSS and JS.
 - checkin: large QR (`/qr.svg?u=` + encodeURIComponent(location.origin)), the URL in text, "Scan with your
   phone camera to check in your gift", count of gifts, grid of gifts (number + description).
 - ranking: QR (smaller) + "4 of 9 ranked" + participants' names with a check when submitted.
-- locked: "Rankings are in!" + "The draft is about to begin."
-- reveal: step 0 → "The draft is about to begin". step k → the latest pick big: "Pick 3 · Dana gets Gift #9
-  — cast-iron skillet · brought by Ben" (or "keeps their own gift"), with earlier picks in a compact list.
+- locked: "Rankings are in!" + the three "How it works" rules.
+- reveal: step 0 → "The draft is about to begin", "Picks are revealed in random order." + the
+  rules. step k → the latest pick big: "Reveal 3 · Dana gets Gift #9
+  — cast-iron skillet · brought by Ben" (or "keeps their own gift"), with earlier ones under "Revealed so far".
   At step == total → full board of all picks.
 - Poll every 2 s; if the request fails keep showing the last state.

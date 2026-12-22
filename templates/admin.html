@@ -54,16 +54,39 @@
           <table class="results">
             <thead>
               <tr>
-                <th scope="col">Pick</th>
+                <th scope="col">Reveal</th>
                 <th scope="col">Person</th>
                 <th scope="col">Receives · from</th>
-                <th scope="col">Their gift</th>
               </tr>
             </thead>
             <tbody id="results-body"></tbody>
           </table>
         </div>
-        <a id="download-link" class="btn secondary download" href="/api/admin/results.txt" download="favorite-things-draft-results.txt">Download results</a>
+      </section>
+
+      <section id="stats-card" class="card hidden">
+        <h2>Gift rankings</h2>
+        <p class="muted small">Most to least wanted, and who brought each one. Only you can see this, so keep this page off the TV while it's open.</p>
+        <button id="stats-toggle" class="btn secondary" type="button" aria-expanded="false" aria-controls="stats-panel">Show rankings</button>
+        <div id="stats-panel" class="hidden">
+          <div class="table-scroll">
+            <table class="results stats-table">
+              <thead>
+                <tr>
+                  <th scope="col">Place</th>
+                  <th scope="col">Person</th>
+                  <th scope="col">Gift they brought</th>
+                  <th scope="col">Avg rank</th>
+                  <th scope="col">1st-place votes</th>
+                  <th scope="col">Gift they got</th>
+                  <th scope="col">Their choice</th>
+                </tr>
+              </thead>
+              <tbody id="stats-body"></tbody>
+            </table>
+          </div>
+          <a id="download-link" class="btn secondary download" href="/api/admin/results.txt" download="favorite-things-draft-results.txt">Download results</a>
+        </div>
       </section>
 
       <section id="people-card" class="card">
