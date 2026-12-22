@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f5135">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <title>Host · Favorite Things Draft</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <div class="wrap admin">
+    <header class="admin-top">
+      <span class="brand">Favorite Things Draft</span>
+      <span class="admin-tag">Host</span>
+    </header>
+
+    <p id="loading" class="center muted">Loading…</p>
+
+    <!-- PIN screen -->
+    <section id="login" class="hidden">
+      <form id="login-form" class="card" novalidate autocomplete="off">
+        <h1>Host PIN</h1>
+        <p class="muted">Enter the 6-digit PIN shown in the Terminal window on the Mac.</p>
+        <div class="field">
+          <label for="pin">PIN</label>
+          <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*"
+                 maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="off"
+                 spellcheck="false" class="pin-input" aria-describedby="login-msg">
+        </div>
+        <div id="login-msg" class="notice error hidden" role="alert"></div>
+        <button id="login-btn" class="btn" type="submit">Unlock host controls</button>
+      </form>
+    </section>
+
+    <!-- Main host screen -->
+    <main id="main" class="hidden">
+      <section class="card phase-card" aria-live="polite">
+        <div class="phase-kicker">Current round</div>
+        <h1 id="phase-name" class="phase-name"></h1>
+        <p id="phase-hint" class="muted phase-hint"></p>
+        <button id="next-btn" class="btn next-btn" type="button"></button>
+        <p id="progress" class="progress"></p>
+        <div id="action-msg" class="notice hidden" role="status"></div>
+        <div id="secondary" class="secondary"></div>
+      </section>
+
+      <section id="results-card" class="card hidden">
+        <h2>Results</h2>
+        <p id="results-note" class="muted small"></p>
+        <div class="table-scroll">
+          <table class="results">
+            <thead>
+              <tr>
+                <th scope="col">Pick</th>
+                <th scope="col">Person</th>
+                <th scope="col">Receives · from</th>
+                <th scope="col">Their gift</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+        <a id="download-link" class="btn secondary download" href="/api/admin/results.txt" download="favorite-things-draft-results.txt">Download results</a>
+      </section>
+
+      <section id="people-card" class="card">
+        <div class="section-head">
+          <h2>People <span id="people-count" class="count-pill"></span></h2>
+        </div>
+        <div id="people-msg" class="notice hidden" role="status"></div>
+        <ul id="people" class="people"></ul>
+        <p id="people-empty" class="muted hidden">Nobody has joined yet. Share the guest link or put the TV page up.</p>
+      </section>
+
+      <section id="add-card" class="card">
+        <h2>Add someone without a phone</h2>
+        <p id="add-hint" class="muted small hidden"></p>
+        <form id="add-form" novalidate autocomplete="off">
+          <div class="field">
+            <label for="add-name">Name</label>
+            <input id="add-name" type="text" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false">
+          </div>
+          <div class="field" id="add-desc-field">
+            <label for="add-desc">What did they bring?</label>
+            <input id="add-desc" type="text" maxlength="40" autocomplete="off">
+            <div id="add-desc-counter" class="counter">0 / 40</div>
+          </div>
+          <div id="add-msg" class="notice hidden" role="status"></div>
+          <button id="add-btn" class="btn" type="submit">Add person</button>
+        </form>
+      </section>
+
+      <section id="links-card" class="card">
+        <h2>Links</h2>
+        <div id="links"></div>
+      </section>
+
+      <details id="tools" class="card tools">
+        <summary>Test tools</summary>
+        <div class="tools-body">
+          <p class="muted small">For a practice run before guests arrive.</p>
+          <div class="tool-row">
+            <button id="tool-add-test" class="btn secondary" type="button">Add 5 test guests</button>
+            <p class="muted small tool-hint">Check-in round only.</p>
+          </div>
+          <div class="tool-row">
+            <button id="tool-fill-test" class="btn secondary" type="button">Fill test guests' rankings</button>
+            <p class="muted small tool-hint">Ranking round only.</p>
+          </div>
+          <div class="tool-row">
+            <button id="tool-reset" class="btn danger" type="button">Start over</button>
+            <p class="muted small tool-hint">Deletes everyone, all gifts, rankings and results. The PIN stays the same.</p>
+          </div>
+          <div id="tools-msg" class="notice hidden" role="status"></div>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <div id="status-line" class="status-line hidden" role="status"></div>
+  <div id="overlay-root"></div>
+
+  <script src="/static/vendor/Sortable.min.js"></script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

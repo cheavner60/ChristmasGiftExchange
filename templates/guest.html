@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f5135">
+  <meta name="format-detection" content="telephone=no">
+  <title>Favorite Things Draft</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/guest.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="topbar-brand">Favorite Things Draft</span>
+      <span class="topbar-me hidden" id="topbar-me">
+        <span id="topbar-name"></span>
+        <button type="button" class="linkish" id="not-me-btn">Not you?</button>
+      </span>
+    </div>
+  </header>
+
+  <main class="wrap" id="app">
+
+    <!-- Loading (first paint only) -->
+    <section class="screen" id="screen-loading">
+      <p class="muted center loading-text">Loading…</p>
+    </section>
+
+    <!-- 1. Join -->
+    <section class="screen hidden" id="screen-join">
+      <div id="join-form-part">
+        <div class="notice hidden" id="join-note" role="status"></div>
+        <p class="eyebrow">Welcome!</p>
+        <h1>What's your name?</h1>
+        <p class="muted">Use the name everyone here knows you by.</p>
+        <form id="join-form" novalidate autocomplete="off">
+          <div class="field">
+            <label for="join-name" class="sr-only">Your name</label>
+            <input type="text" id="join-name" maxlength="30" autocomplete="given-name"
+                   autocapitalize="words" spellcheck="false" enterkeyhint="go"
+                   placeholder="Your name">
+          </div>
+          <p class="hint hidden" id="join-initial-hint"></p>
+          <div class="notice error hidden" id="join-error" role="alert"></div>
+          <button type="submit" class="btn" id="join-btn">Join</button>
+          <button type="button" class="btn ghost hidden" id="join-cancel-btn">Cancel</button>
+        </form>
+      </div>
+
+      <div id="join-taken-part" class="hidden">
+        <h1 id="taken-title"></h1>
+        <p class="muted">Someone with that name has already joined.</p>
+        <div class="notice error hidden" id="taken-error" role="alert"></div>
+        <button type="button" class="btn" id="not-taken-btn">No — I'll add my last initial</button>
+        <button type="button" class="btn secondary" id="reclaim-btn">Yes, that's me</button>
+        <p class="hint">If you joined earlier on another phone, “Yes” moves you to this phone.</p>
+      </div>
+    </section>
+
+    <!-- 2. Check in gift (also used for "Edit description") -->
+    <section class="screen hidden" id="screen-checkin">
+      <p class="eyebrow" id="checkin-eyebrow"></p>
+      <h1 id="checkin-title">What did you bring?</h1>
+      <p id="checkin-sub">A few words is fine.</p>
+      <form id="checkin-form" novalidate autocomplete="off">
+        <div class="field">
+          <label for="gift-desc" class="sr-only">Your gift</label>
+          <input type="text" id="gift-desc" maxlength="40" autocomplete="off"
+                 autocapitalize="sentences" enterkeyhint="done"
+                 placeholder="For example: cozy throw blanket">
+          <div class="counter" id="gift-counter" aria-live="off">0 / 40</div>
+        </div>
+        <div class="notice error hidden" id="checkin-error" role="alert"></div>
+        <button type="submit" class="btn" id="checkin-btn">Save</button>
+        <button type="button" class="btn ghost hidden" id="checkin-cancel-btn">Cancel</button>
+      </form>
+    </section>
+
+    <!-- 3. Waiting (checked in, check-in still open) -->
+    <section class="screen hidden" id="screen-waiting">
+      <div class="hero center">
+        <h1 class="hero-title"><span class="hero-pre">You're</span> <span class="hero-num" id="wait-number"></span></h1>
+        <p class="hero-desc" id="wait-desc"></p>
+        <button type="button" class="btn ghost inline edit-desc" id="edit-desc-btn">Edit description</button>
+      </div>
+      <div class="card step-card">
+        <p class="step-text" id="wait-instruction"></p>
+      </div>
+      <div class="notice" id="wait-count"></div>
+      <h2 class="section-title">Gifts so far</h2>
+      <ul class="gift-list" id="wait-gift-list"></ul>
+    </section>
+
+    <!-- 4. Rank -->
+    <section class="screen hidden" id="screen-rank">
+      <h1>Rank the gifts</h1>
+      <p class="muted">Your favorite goes at the top.</p>
+      <div class="notice hidden" id="rank-changed-banner" role="status">A new gift was added at the bottom of your list. Move it if you want, then submit again.</div>
+      <div class="notice error hidden" id="rank-error" role="alert"></div>
+
+      <div class="rank-head">
+        <h2 class="section-title">My order</h2>
+        <span class="rank-progress" id="rank-progress"></span>
+      </div>
+      <p class="rank-hint hidden" id="rank-hint">Drag ≡ or use ▲▼ to change the order.</p>
+      <ol class="ranked-list" id="ranked-list"></ol>
+      <div class="empty-order" id="ranked-empty">Your picks will show up here.<br>Tap a gift below to start.</div>
+
+      <div id="unranked-part">
+        <h2 class="section-title unranked-title">Tap the gifts in order — favorite first</h2>
+        <ul class="unranked-list" id="unranked-list"></ul>
+      </div>
+      <div class="notice ok hidden" id="rank-complete-note">That's every gift! Check your order, then tap “Submit my order”.</div>
+
+      <button type="button" class="btn ghost hidden" id="keep-order-btn">Never mind — keep my order as it was</button>
+
+      <div class="actionbar" id="rank-actionbar">
+        <div class="actionbar-inner">
+          <button type="button" class="btn secondary undo-btn" id="undo-btn">Undo</button>
+          <button type="button" class="btn submit-btn" id="submit-btn" disabled>Submit my order</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Done -->
+    <section class="screen hidden" id="screen-done">
+      <div class="center">
+        <div class="checkmark" aria-hidden="true"></div>
+        <h1>You're all set.</h1>
+        <p>You can change your order until rankings are locked.</p>
+      </div>
+      <div class="notice error hidden" id="done-error" role="alert"></div>
+      <button type="button" class="btn secondary" id="edit-order-btn">Edit my order</button>
+      <p class="muted center small done-count" id="done-count"></p>
+      <h2 class="section-title">Your order</h2>
+      <ol class="gift-list compact" id="done-list"></ol>
+    </section>
+
+    <!-- 6. Check-in closed (no gift) -->
+    <section class="screen hidden" id="screen-closed">
+      <div class="center message-screen">
+        <div class="ornament" aria-hidden="true"></div>
+        <h1>Check-in is closed.</h1>
+        <p class="big-line">Find the host to add your gift.</p>
+      </div>
+    </section>
+
+    <!-- 7. Locked -->
+    <section class="screen hidden" id="screen-locked">
+      <div class="center message-screen">
+        <div class="ornament" aria-hidden="true"></div>
+        <h1>Rankings are in!</h1>
+        <p class="big-line">Watch the TV.</p>
+        <p class="muted">The draft is about to begin.</p>
+      </div>
+    </section>
+
+    <!-- 8. Reveal -->
+    <section class="screen hidden" id="screen-reveal">
+      <div class="center message-screen" id="reveal-wait">
+        <div class="ornament" aria-hidden="true"></div>
+        <h1>Watch the TV!</h1>
+        <p class="muted" id="reveal-wait-sub"></p>
+      </div>
+      <div class="result-card center hidden" id="reveal-result">
+        <p class="result-pre" id="result-pre"></p>
+        <p class="result-num" id="result-num"></p>
+        <p class="result-desc" id="result-desc"></p>
+        <p class="result-from" id="result-from"></p>
+      </div>
+      <div id="reveal-picks-part" class="hidden">
+        <h2 class="section-title" id="reveal-picks-title">Picks so far</h2>
+        <ol class="pick-list" id="reveal-picks"></ol>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="status-line hidden" id="status-line" role="status">Reconnecting…</div>
+
+  <noscript>
+    <div class="wrap"><div class="notice error">This page needs JavaScript turned on.</div></div>
+  </noscript>
+
+  <script src="/static/vendor/Sortable.min.js"></script>
+  <script src="/static/guest.js"></script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+/* Favorite Things Draft — guest (phone) screens. Builds on base.css. */
+
+body { font-size: 18px; }
+/* We keep the gift list still ourselves when tapping (see guest.js addGift). */
+html, body { overflow-anchor: none; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  background: var(--pine);
+  color: #fdf8ec;
+  border-bottom: 3px solid var(--gold);
+}
+.topbar-inner {
+  max-width: 560px; margin: 0 auto;
+  min-height: 52px;
+  padding: 8px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.topbar-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.topbar-brand { flex: none; }
+.topbar-me {
+  display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+  flex: 1 1 auto; min-width: 0;
+  font-size: .9rem;
+}
+#topbar-name {
+  flex: 0 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  opacity: .9;
+}
+.linkish {
+  flex: none; white-space: nowrap;
+  font: inherit; font-size: .85rem;
+  background: none; border: 0; padding: 10px 4px; margin: -10px 0;
+  color: #fdf8ec; text-decoration: underline; text-underline-offset: 2px;
+  opacity: .85; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- General ---------- */
+.wrap { padding-top: 26px; }
+.screen h1 { font-size: 1.9rem; }
+.eyebrow {
+  font-size: .95rem; font-weight: 650; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--berry); margin-bottom: .35em;
+}
+.hint { font-size: .95rem; color: var(--ink-soft); margin: 10px 0 14px; }
+.loading-text { margin-top: 40px; }
+.section-title {
+  font-size: 1.15rem; margin: 26px 0 10px;
+  color: var(--pine);
+}
+.big-line { font-size: 1.35rem; font-weight: 600; }
+.message-screen { padding: 28px 0 12px; }
+.message-screen h1 { font-size: 2.1rem; }
+
+/* A small holiday-card flourish: gold rule with a berry diamond. */
+.ornament {
+  position: relative;
+  width: 132px; height: 14px; margin: 0 auto 22px;
+}
+.ornament::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold) 22%, var(--gold) 78%, transparent);
+}
+.ornament::after {
+  content: ""; position: absolute; left: 50%; top: 1px;
+  width: 12px; height: 12px; margin-left: -6px;
+  background: var(--berry); border: 2px solid var(--bg);
+  transform: rotate(45deg);
+}
+.btn.ghost.inline { min-height: 44px; }
+.notice { font-size: 1rem; }
+.counter.near { color: #8a6514; font-weight: 600; }
+.counter.full { color: var(--berry); font-weight: 600; }
+input[type="text"] { font-size: 1.2rem; min-height: 56px; }
+.screen form .btn { margin-top: 6px; }
+
+/* ---------- Waiting ---------- */
+.hero { padding: 6px 0 16px; }
+.hero-title { margin: 0; line-height: 1.05; }
+.hero-pre {
+  display: block;
+  font-size: 1.3rem; font-weight: 600; color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.hero-num {
+  display: block;
+  font-size: 3.6rem; font-weight: 800; color: var(--pine);
+  letter-spacing: -.01em;
+}
+.hero-desc {
+  margin: 8px 0 0; font-size: 1.15rem; color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.step-card {
+  background: var(--gold-tint);
+  border: 1px solid #ecd9a8;
+  border-left: 6px solid var(--gold);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+.hero .edit-desc { margin-top: 4px; }
+.step-text { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+
+/* Plain gift lists (waiting + done) */
+.gift-list { list-style: none; margin: 0; padding: 0; }
+.gift-list li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+.gift-list li.mine { border-color: var(--pine); background: var(--pine-tint); }
+.gift-list .num {
+  flex: none; min-width: 2.4em;
+  font-weight: 800; color: var(--pine); font-size: 1.05rem;
+}
+.gift-list .desc { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gift-list .chip { flex: none; }
+.gift-list li.mine .chip { background: var(--pine); color: #fff; }
+.gift-list.compact li { padding: 9px 12px; margin-bottom: 6px; font-size: 1rem; }
+.gift-list.compact .pos {
+  flex: none; width: 30px; height: 30px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--pine); color: #fff; font-weight: 700; font-size: .9rem;
+}
+.gift-list.compact .num { min-width: 2.2em; font-size: .95rem; }
+
+/* ---------- Rank ---------- */
+#screen-rank { padding-bottom: 96px; overflow-anchor: none; }
+.rank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.rank-head .section-title { margin-bottom: 10px; }
+.rank-progress { font-size: .95rem; color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
+
+.ranked-list, .unranked-list { list-style: none; margin: 0; padding: 0; }
+.ranked-list li, .unranked-list li { margin: 0 0 10px; }
+
+.rank-item {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; min-height: 68px;
+  padding: 10px 12px 10px 12px;
+  font: inherit; color: var(--ink); text-align: left;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .06s, border-color .15s, background .15s;
+  touch-action: manipulation;
+}
+.rank-item:active { transform: scale(.985); }
+.rank-item[disabled] { cursor: default; opacity: .7; }
+
+.rank-item .text { flex: 1; min-width: 0; }
+/* Gift number = the card on the table: shown as a small gold "tag", never a circle
+   (circles are reserved for your 1, 2, 3 order). */
+.rank-item .label {
+  display: inline-block;
+  padding: 1px 8px; margin-bottom: 3px;
+  border-radius: 6px;
+  background: var(--gold-tint); color: #6e5212;
+  font-size: .85rem; font-weight: 700; letter-spacing: .02em;
+}
+.rank-item .desc {
+  display: block; font-size: 1.1rem; font-weight: 600; line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* ---- My order rows: badge · gift # + description · ▲▼ · ✕ · grip ----
+   The row itself does nothing when tapped (so swiping it just scrolls the page);
+   only the grip drags. Every control is a real button, at least 40x40. */
+.rank-hint { margin: -2px 0 10px; font-size: .95rem; color: var(--ink-soft); }
+.rank-hint.pulse { animation: hint-pulse 1.4s ease-out; }
+@keyframes hint-pulse {
+  0%, 40% { color: var(--pine); font-weight: 700; }
+  100% { color: var(--ink-soft); font-weight: 400; }
+}
+
+.ranked-list { margin: 0 -12px; }           /* a little extra width on small phones */
+.rank-row {
+  display: flex; align-items: center; gap: 5px;
+  min-height: 92px;
+  margin: 0 0 8px;
+  padding: 0 0 0 6px;
+  background: #fbfdfb;
+  border: 2px solid #b9d0c0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;                        /* grip column fills the rounded right edge */
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rank-row .badge { flex: none; min-width: 30px; height: 30px; padding: 0 5px; font-size: .95rem; margin-right: 2px; }
+.rank-row .text { flex: 1; min-width: 0; padding: 8px 0; }
+.rank-row .label {
+  display: inline-block;
+  padding: 1px 8px; margin-bottom: 3px;
+  border-radius: 6px;
+  background: var(--gold-tint); color: #6e5212;
+  font-size: .85rem; font-weight: 700; letter-spacing: .02em;
+}
+.rank-row .desc {
+  display: block; font-size: 1rem; font-weight: 600; line-height: 1.25;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+
+.row-ctl { flex: none; display: flex; align-items: center; gap: 4px; }
+.arrows { display: flex; flex-direction: column; gap: 4px; }
+.ctl {
+  width: 40px; height: 40px; padding: 0; margin: 0;
+  border: 0; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform .06s, opacity .15s;
+}
+.ctl:active:not([disabled]) { transform: scale(.92); }
+.ctl[disabled] { opacity: .28; cursor: default; }
+.ctl.up, .ctl.down { background: var(--pine-tint); color: var(--pine); }
+.ctl.remove {
+  background: var(--berry-tint); color: var(--berry);
+  font-size: 1.7rem; font-weight: 700; line-height: 1;
+}
+.tri { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; }
+.tri.up { border-bottom: 10px solid currentColor; margin-top: -2px; }
+.tri.down { border-top: 10px solid currentColor; margin-bottom: -2px; }
+
+.grip {
+  flex: none; align-self: stretch;
+  width: 40px; padding: 0; margin: 0 0 0 1px;
+  border: 0; border-left: 1px solid var(--line);
+  background: #f2eee4; color: #6f6b62;
+  display: flex; align-items: center; justify-content: center;
+  cursor: grab;
+  touch-action: none;                      /* only the grip captures touch for dragging */
+  -webkit-tap-highlight-color: transparent;
+}
+.grip:active { background: #e8e2d4; }
+.grip-lines {
+  width: 20px; height: 15px; border-radius: 1px;
+  background: linear-gradient(currentColor 0 3px, transparent 3px 6px,
+                              currentColor 6px 9px, transparent 9px 12px,
+                              currentColor 12px 15px);
+}
+.no-drag .grip { display: none; }
+.no-drag .rank-row { padding-right: 8px; }
+
+/* Drag states (SortableJS): the slot where it will land, and the lifted row under the finger */
+.rank-row.sortable-ghost {
+  background: var(--pine-tint);
+  border-style: dashed; border-color: var(--pine);
+  box-shadow: none;
+}
+.rank-row.sortable-ghost > * { visibility: hidden; }
+.rank-row.sortable-drag, .rank-row.sortable-fallback {
+  opacity: 1 !important;
+  background: #fff;
+  border-color: var(--gold);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .12);
+}
+.rank-row.sortable-fallback .grip { background: #e8e2d4; cursor: grabbing; }
+body.dragging, body.dragging * { cursor: grabbing !important; }
+
+.just-added { animation: flash 1.1s ease-out; }
+@keyframes flash {
+  0% { background: var(--gold-tint); border-color: var(--gold); }
+  100% { background: #fbfdfb; border-color: #b9d0c0; }
+}
+
+/* Unranked cards: "add" mark */
+.unranked-list .rank-item { border-style: solid; }
+.add-mark {
+  flex: none; width: 44px; height: 44px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--pine); color: var(--pine);
+  font-size: 1.6rem; font-weight: 600; line-height: 1;
+}
+.unranked-title { margin-top: 30px; }
+
+.empty-order {
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 18px 14px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+#keep-order-btn { margin-top: 14px; }
+
+/* Sticky bottom bar with Undo + Submit */
+.actionbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: rgba(247, 243, 234, .97);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgba(0,0,0,.06);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.actionbar-inner { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+.actionbar .btn + .btn { margin-top: 0; }
+.actionbar .undo-btn { flex: 0 0 32%; padding-left: 8px; padding-right: 8px; }
+.actionbar .submit-btn { flex: 1; }
+/* Disabled Submit shows progress text; keep it readable instead of faded */
+.actionbar .submit-btn[disabled] {
+  opacity: 1; background: var(--pine-tint); color: var(--pine);
+  font-weight: 600;
+}
+.actionbar .undo-btn[disabled] { opacity: .4; }
+
+/* When the action bar is up, lift the reconnecting line above it */
+body.has-actionbar .status-line { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- Done ---------- */
+.checkmark {
+  width: 72px; height: 72px; margin: 4px auto 14px;
+  border-radius: 999px; background: var(--pine);
+  position: relative;
+}
+.checkmark::after {
+  content: ""; position: absolute;
+  left: 25px; top: 15px; width: 18px; height: 32px;
+  border: solid #fff; border-width: 0 6px 6px 0;
+  transform: rotate(45deg);
+}
+.done-count { margin-top: 14px; }
+
+/* ---------- Reveal ---------- */
+.result-card {
+  background: var(--surface);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 18px 20px;
+  margin: 4px 0 8px;
+  position: relative;
+  overflow: hidden;
+}
+.result-card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+  background: repeating-linear-gradient(135deg, var(--berry) 0 14px, #fff 14px 20px, var(--pine) 20px 34px, #fff 34px 40px);
+  opacity: .85;
+}
+.result-pre { margin: 6px 0 2px; font-size: 1.25rem; font-weight: 600; color: var(--ink-soft); }
+.result-num {
+  margin: 0; font-family: var(--font-display);
+  font-size: 3.3rem; font-weight: 800; color: var(--pine); line-height: 1.1;
+}
+.result-desc { margin: 6px 0 10px; font-size: 1.4rem; font-weight: 700; overflow-wrap: anywhere; }
+.result-from { margin: 0; font-size: 1.15rem; color: var(--ink-soft); }
+
+.pick-list { list-style: none; margin: 0; padding: 0; }
+.pick-list li {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px; margin-bottom: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.pick-list li.mine { border-color: var(--gold); background: var(--gold-tint); }
+.pick-list .badge { flex: none; min-width: 34px; height: 34px; font-size: .95rem; }
+.pick-list .badge.outline { background: var(--surface); }
+.pick-list .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pick-list .who { display: block; font-weight: 700; }
+.pick-list .what { display: block; color: var(--ink-soft); font-size: 1rem; }
+
+/* ---------- Status line ---------- */
+.status-line { z-index: 30; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .just-added { animation: none; }
+  .rank-item, .btn, .ctl { transition: none; }
+  .rank-hint.pulse { animation: none; }
+}

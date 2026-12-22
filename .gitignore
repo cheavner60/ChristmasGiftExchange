@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# The night's data and admin PIN (private; created by start.sh)
+draft.db*
+.admin_pin
+
+# Launcher logs and state
+.app.log
+.tunnel.log
+.run.pids
+
+# macOS
+.DS_Store
