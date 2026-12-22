@@ -5,18 +5,18 @@ gives it a public link, and guests use their phone's browser after scanning a QR
 
 ## What you need on the Mac
 
-- `cloudflared` (you installed it with `brew install cloudflared`)
+- `cloudflared` for the public link (`brew install cloudflared`)
 - Python 3.9 or newer (macOS includes one; `start.sh` checks)
 - An internet connection
 
 ## Start it
 
 ```
-cd ~/Downloads/favorite-things-draft
-bash start.sh
+cd ~/repos/ChristmasGiftExchange
+./start.sh
 ```
 
-(Use whatever folder you unzipped it into.) The first run takes about a minute because it installs three small Python packages into a
+The first run takes about a minute because it installs three small Python packages into a
 private folder (`.venv`). After that it starts in a few seconds.
 
 When it's ready, Terminal shows a box with:
@@ -30,13 +30,13 @@ If macOS asks whether Python may accept incoming network connections, click **Al
 needed for the backup address.
 
 Press **Ctrl-C** in Terminal to stop (closing the Terminal window also works, and if anything is
-left running, the next `bash start.sh` cleans it up by itself). The public link stops working right away. Everything entered
-so far is saved in `draft.db`, so running `bash start.sh` again picks up where you left off. You'll get
+left running, the next `./start.sh` cleans it up by itself). The public link stops working right away. Everything entered
+so far is saved in `draft.db`, so running `./start.sh` again picks up where you left off. You'll get
 a new link, so reopen the TV link to get a new QR code.
 
 ## Test it by yourself
 
-1. Run `bash start.sh`. The TV page opens on the Mac.
+1. Run `./start.sh`. The TV page opens on the Mac.
 2. On your phone, turn Wi-Fi off and open the **Admin link**. Enter the PIN.
 3. Under **Test tools**, tap **Add 5 test guests**.
 4. With a second phone (or a private browser tab), scan the QR on the TV and check in a gift as a real guest.
@@ -48,10 +48,47 @@ a new link, so reopen the TV link to get a new QR code.
 ## Run it with only your home Wi-Fi (no tunnel)
 
 ```
-bash start.sh --local
+./start.sh --local
 ```
 
 Guests must be on your Wi-Fi and use the backup address shown in Terminal.
+
+## Making changes
+
+Work on a branch so `main` always holds a version that works.
+
+1. Get the latest `main` and start a branch named after the change:
+
+   ```
+   git switch main
+   git pull
+   git switch -c my-change
+   ```
+
+2. Edit the files, then try them with `./start.sh --local`. After changing a `.py` file or a page in
+   `templates/`, press Ctrl-C and start again. For `static/` files, reloading the browser is enough.
+3. Run the tests. They use a temporary database, so they never touch your real draft:
+
+   ```
+   .venv/bin/python -m pip install -r requirements-dev.txt   # first time only
+   .venv/bin/python -m pytest tests
+   ```
+
+   (`.venv` is created the first time you run `./start.sh`.)
+
+4. Check what changed, then save it and send it to GitHub:
+
+   ```
+   git status
+   git diff
+   git add -A
+   git commit -m "Describe the change"
+   git push -u origin my-change
+   ```
+
+5. Open a pull request on GitHub and merge it into `main`.
+
+`.gitignore` keeps the draft data (`draft.db`), admin PIN (`.admin_pin`), logs and `.venv` out of git.
 
 ## Files
 
@@ -59,4 +96,6 @@ Guests must be on your Wi-Fi and use the backup address shown in Terminal.
 - `draft_logic.py`: last year's draft rules, unchanged
 - `templates/`, `static/`: the guest, admin and TV pages
 - `draft.db`: the night's data (created on first run)
+- `tests/`: automated tests for the server
+- `requirements.txt`, `requirements-dev.txt`: packages for running the app, and for testing it
 - `SPEC.md`: the full design contract
