@@ -1,8 +1,8 @@
 #!/bin/bash
 # Favorite Things Draft launcher (macOS; works with the stock bash 3.2).
 #
-#   ./start.sh          app + free Cloudflare Quick Tunnel (public https link)
-#   ./start.sh --local  app only, for testing on home Wi-Fi
+#   ./start.sh           home Wi-Fi only (guests' phones must be on this Wi-Fi)
+#   ./start.sh --public  also a free Cloudflare Quick Tunnel (public https link)
 #
 # Ctrl-C stops everything. All data lives in draft.db, so rerunning is safe.
 set -euo pipefail
@@ -11,7 +11,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HERE="$(pwd -P)"
 
 PORT=8000
-LOCAL_ONLY=0
+LOCAL_ONLY=1
 APP_PID=""
 TUNNEL_PID=""
 STOPPED_OLD=0
@@ -22,9 +22,10 @@ PUBLIC_WAIT="${FTD_PUBLIC_WAIT:-60}"   # max seconds to wait for the public link
 
 case "${1:-}" in
   "") ;;
-  --local) LOCAL_ONLY=1 ;;
-  -h|--help) echo "Usage: ./start.sh [--local]"; exit 0 ;;
-  *) echo "Unknown option: $1"; echo "Usage: ./start.sh [--local]"; exit 2 ;;
+  --public) LOCAL_ONLY=0 ;;
+  --local) ;;   # the default; still accepted
+  -h|--help) echo "Usage: ./start.sh [--public]"; exit 0 ;;
+  *) echo "Unknown option: $1"; echo "Usage: ./start.sh [--public]"; exit 2 ;;
 esac
 
 say() { printf '%s\n' "$*"; }
@@ -210,7 +211,7 @@ if [[ "$LOCAL_ONLY" -eq 0 ]]; then
 
     brew install cloudflared
 
-(no Homebrew? see https://brew.sh). Or run ./start.sh --local for home Wi-Fi only."
+(no Homebrew? see https://brew.sh). Or run plain ./start.sh for home Wi-Fi only."
   fi
 fi
 
@@ -278,6 +279,8 @@ if [[ -n "${LOCAL_IP_URL:-}" ]]; then BACKUP="$BACKUP  or  $LOCAL_IP_URL"; fi
 # --- 6. Tunnel ----------------------------------------------------------------------
 if [[ "$LOCAL_ONLY" -eq 1 ]]; then
   URL="${LOCAL_IP_URL:-${LOCAL_URL:-http://localhost:$PORT}}"
+  # Keep the Mac and the TV awake; ends by itself when the app stops.
+  if command -v caffeinate >/dev/null 2>&1; then caffeinate -dims -w "$APP_PID" >/dev/null 2>&1 & fi
 else
   say "Opening the public link (this can take up to 45 seconds)..."
   : >.tunnel.log
@@ -331,7 +334,7 @@ say "  Admin PIN:   $PIN"
 say ""
 say "  Backup (same Wi-Fi only):  $BACKUP"
 if [[ "$LOCAL_ONLY" -eq 1 ]]; then
-  say "  (Local mode: no public link. Phones must be on this Wi-Fi.)"
+  say "  (Phones must be on this Wi-Fi. For a public link: ./start.sh --public)"
 elif [[ "$PUBLIC_OK" -eq 0 ]]; then
   say "  The public link is taking longer than usual — if the admin page shows an error, wait 30 seconds and reload it."
 fi

@@ -128,6 +128,13 @@
         <div id="links"></div>
       </section>
 
+      <section id="reset-card" class="card">
+        <h2>Start over</h2>
+        <p class="muted small">Deletes everyone, all gifts, rankings and results, and goes back to check-in. The PIN stays the same.</p>
+        <button id="tool-reset" class="btn danger" type="button">Reset the draft</button>
+        <div id="reset-msg" class="notice hidden" role="status"></div>
+      </section>
+
       <details id="tools" class="card tools">
         <summary>Test tools</summary>
         <div class="tools-body">
@@ -139,10 +146,6 @@
           <div class="tool-row">
             <button id="tool-fill-test" class="btn secondary" type="button">Fill test guests' rankings</button>
             <p class="muted small tool-hint">Ranking round only.</p>
-          </div>
-          <div class="tool-row">
-            <button id="tool-reset" class="btn danger" type="button">Start over</button>
-            <p class="muted small tool-hint">Deletes everyone, all gifts, rankings and results. The PIN stays the same.</p>
           </div>
           <div id="tools-msg" class="notice hidden" role="status"></div>
         </div>

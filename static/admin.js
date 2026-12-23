@@ -988,7 +988,7 @@
           'The host PIN stays the same. This can’t be undone.'],
         confirmText: 'Yes, delete everything',
         danger: true,
-        onConfirm: function () { doAction('reset', $('tools-msg')); }
+        onConfirm: function () { doAction('reset', $('reset-msg')); }
       });
     });
   }

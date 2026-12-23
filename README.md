@@ -1,13 +1,13 @@
 # Favorite Things Draft: Phone Edition
 
-A one-night web app for the gift exchange. Your Mac runs it, a free Cloudflare Quick Tunnel
-gives it a public link, and guests use their phone's browser after scanning a QR code on the TV.
+A one-night web app for the gift exchange. Your Mac runs it, and guests on
+your Wi-Fi use their phone's browser after scanning a QR code on the TV.
 
 ## What you need on the Mac
 
-- `cloudflared` for the public link (`brew install cloudflared`)
 - Python 3.9 or newer (macOS includes one; `start.sh` checks)
-- An internet connection
+- Home Wi-Fi that guests can join (and internet the first time, to install packages)
+- Only for a public link: `cloudflared` (`brew install cloudflared`)
 
 ## Start it
 
@@ -25,15 +25,15 @@ When it's ready, Terminal shows a box with:
 - **Admin link and PIN**: the admin page opens automatically in your browser; enter the PIN once. It
   also works on your phone.
 - **TV link**: what the TV shows; open it from the admin page (see the next section)
-- **Backup address**: only for guests on your Wi-Fi if the internet drops
+- **Backup address**: another address to try on the same Wi-Fi if the guest link doesn't open
 
-If macOS asks whether Python may accept incoming network connections, click **Allow**. That's only
-needed for the backup address.
+If macOS asks whether Python may accept incoming network connections, click **Allow**. Guests'
+phones can't connect without it.
 
 Press **Ctrl-C** in Terminal to stop (closing the Terminal window also works, and if anything is
-left running, the next `./start.sh` cleans it up by itself). The public link stops working right away. Everything entered
-so far is saved in `draft.db`, so running `./start.sh` again picks up where you left off. You'll get
-a new link and QR code, so close the old TV window and open a new one from the new admin page.
+left running, the next `./start.sh` cleans it up by itself). The link stops working right away. Everything entered
+so far is saved in `draft.db`, so running `./start.sh` again picks up where you left off. The
+link and QR code can change, so close the old TV window and open a new one from the new admin page.
 
 ## Put it on the TV
 
@@ -54,21 +54,22 @@ To leave full screen, click the TV view and press **Esc** or **F**.
 ## Test it by yourself
 
 1. Run `./start.sh`. The admin page opens on the Mac. Enter the PIN and click **Open TV screen**.
-2. On your phone, turn Wi-Fi off and open the **Admin link** to check that it works there too.
+2. On your phone, join the same Wi-Fi and open the **Admin link** to check that it works there too.
 3. Under **Test tools**, tap **Add 5 test guests**.
 4. With a second phone (or a private browser tab), scan the QR on the TV and check in a gift as a real guest.
 5. On the admin page, tap **Start ranking**. Rank the gifts on the guest phone and submit.
 6. Under **Test tools**, tap **Fill test guests' rankings**.
 7. Tap **Lock rankings**, then **Run the draft**, then **Next pick** until the reveal is done. Watch the TV and the guest phone.
-8. Under **Test tools**, tap **Start over** to wipe the test.
+8. Under **Start over**, tap **Reset the draft** to wipe the test.
 
-## Run it with only your home Wi-Fi (no tunnel)
+## Use a public link instead (guests not on your Wi-Fi)
 
 ```
-./start.sh --local
+./start.sh --public
 ```
 
-Guests must be on your Wi-Fi and use the backup address shown in Terminal.
+This opens a free Cloudflare Quick Tunnel, so phones can connect from anywhere, including on cellular.
+It needs internet and `cloudflared`, and the link is new each time.
 
 ## Making changes
 
@@ -82,7 +83,7 @@ Work on a branch so `main` always holds a version that works.
    git switch -c my-change
    ```
 
-2. Edit the files, then try them with `./start.sh --local`. After changing a `.py` file or a page in
+2. Edit the files, then try them with `./start.sh`. After changing a `.py` file or a page in
    `templates/`, press Ctrl-C and start again. For `static/` files, reloading the browser is enough.
 3. Run the tests. They use a temporary database, so they never touch your real draft:
 

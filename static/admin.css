@@ -150,6 +150,8 @@ table.results { width: 100%; border-collapse: collapse; font-size: .88rem; line-
 .copy-btn { flex: none; min-width: 84px; }
 .copy-btn.copied { background: var(--pine); color: #fff; }
 
+#reset-msg:not(.hidden) { margin-top: 12px; margin-bottom: 0; }
+
 /* Test tools */
 .tools > summary {
   cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
