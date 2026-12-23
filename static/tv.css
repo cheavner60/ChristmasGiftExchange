@@ -34,6 +34,7 @@ body.tv {
   line-height: 1.25;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: lining-nums;
+  -webkit-user-select: none; user-select: none; /* a double-click must not highlight text */
 }
 body.tv.idle, body.tv.idle * { cursor: none !important; }
 
@@ -88,6 +89,32 @@ body.tv.idle, body.tv.idle * { cursor: none !important; }
   font-size: 1.2rem; color: var(--tv-faint);
   letter-spacing: .04em;
 }
+
+/* Full screen button: only in a normal window, and only while the mouse moves */
+.fs-prompt {
+  position: fixed; left: 50%; bottom: 2.4rem; transform: translateX(-50%);
+  z-index: 5;
+  display: flex; align-items: center; gap: .8em;
+  padding: .5em 1.2em .5em .5em;
+  border: 1px solid var(--tv-gold-line); border-radius: 999px;
+  background: #0b2216;
+  box-shadow: 0 .6rem 2rem rgba(0, 0, 0, .45);
+  font-size: max(1.6rem, 15px);
+  white-space: nowrap;
+  transition: opacity .3s, visibility .3s;
+}
+.fs-btn {
+  font: inherit; font-weight: 700;
+  padding: .5em 1.2em;
+  border: 0; border-radius: 999px;
+  color: var(--tv-ink-on-gold); background: var(--tv-gold-fill);
+  cursor: pointer;
+}
+.fs-btn:hover { background: var(--tv-gold); }
+.fs-btn:focus-visible { outline: 3px solid var(--tv-cream); outline-offset: 2px; }
+.fs-hint { color: var(--tv-dim); }
+body.idle .fs-prompt { opacity: 0; visibility: hidden; }
+body.is-fs .fs-prompt { display: none; }
 
 /* ---------- shared: QR panel ---------- */
 .join {

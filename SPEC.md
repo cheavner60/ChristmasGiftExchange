@@ -7,8 +7,8 @@ in your final report. Do not change this file; report proposed changes instead.
 ## What it is
 
 A one-night web app for a Christmas gift exchange ("Favorite Things Draft"). It runs on the
-host's M1 Mac for ~2 hours. A free Cloudflare Quick Tunnel gives it a public https URL
-(`https://<random>.trycloudflare.com`). Guests (NOT tech savvy) scan a QR code on the TV and use
+host's M1 Mac for ~2 hours. By default it is served on the home Wi-Fi; `./start.sh --public` adds
+a free Cloudflare Quick Tunnel (`https://<random>.trycloudflare.com`). Guests (NOT tech savvy) scan a QR code on the TV and use
 their phone's normal browser. No accounts, no app installs.
 
 Three kinds of screens:
@@ -263,19 +263,20 @@ they reference `/static/base.css`, their own CSS and JS.
 1. `cd` to its own folder. `set -euo pipefail`.
 2. Pick Python: `/opt/homebrew/bin/python3` if it exists, else `python3` on PATH. Require ≥ 3.9 with a clear message.
 3. Create `.venv` if missing and `pip install -r requirements.txt` (quietly); re-install if requirements.txt is newer than `.venv/.installed`.
-4. Find `cloudflared` (PATH, then `/opt/homebrew/bin/cloudflared`); if missing, print how to install and exit.
+4. With `--public` only: find `cloudflared` (PATH, then `/opt/homebrew/bin/cloudflared`); if missing, print how to install and exit.
 5. If port 8000 is in use (`lsof -iTCP:8000 -sTCP:LISTEN`), say so and exit.
 6. Export `LOCAL_URL="http://$(scutil --get LocalHostName).local:8000"` and `LOCAL_IP_URL` from
    `ipconfig getifaddr en0` (or en1) if available. Start the app in the background
    (`.venv/bin/python app.py`), wait for `/healthz` (up to 15 s).
-7. Start `caffeinate -dims cloudflared tunnel --url http://localhost:8000` in the background with output
+7. Default (home Wi-Fi): the link is `LOCAL_IP_URL`, and `caffeinate -dims -w <app pid>` keeps the Mac awake.
+   With `--public`: start `caffeinate -dims cloudflared tunnel --url http://localhost:8000` in the background with output
    to `.tunnel.log`; wait (up to 45 s) for a `https://*.trycloudflare.com` URL to appear in the log.
 8. Print a clear banner: Guest link, TV link (`<url>/tv`), Admin link (`<url>/admin`), Admin PIN (from
    `.admin_pin`), backup local address, and "Press Ctrl-C to stop. The link stops working when you do."
-   Copy the guest link to the clipboard (`pbcopy`) and `open "<url>/tv"` in the default browser.
-9. `trap` INT/TERM/EXIT to kill both background processes. Then `wait` on the tunnel; if the tunnel exits
+   Copy the guest link to the clipboard (`pbcopy`) and `open "<url>/admin"` in the default browser.
+9. `trap` INT/TERM/EXIT to kill both background processes. Then `wait` on the app (or the tunnel, with `--public`); if it exits
    unexpectedly, say so and tell the user to rerun `./start.sh` (data is safe in draft.db).
-10. Support `./start.sh --local` to skip the tunnel (app only, for testing on home Wi-Fi).
+10. Plain `./start.sh` is home Wi-Fi only; `--public` adds the tunnel. `--local` is still accepted (same as default).
 
 ## UX rules for guest screens (non-tech-savvy users)
 
@@ -333,11 +334,14 @@ they reference `/static/base.css`, their own CSS and JS.
   Edit (name + description), Enter ranking (ranking phase only; a tap-to-rank panel for that person),
   Remove (confirm).
 - "Add someone without a phone" form (name + description).
+- "TV screen" card (hidden on phones): "Open TV screen" opens `/tv` in its own window, or focuses the one
+  already open without reloading it. If the pop-up is blocked, say so and show the TV link.
 - Links section: Guest link (location.origin), TV link, backup local address(es) from state.
 - After the draft: results table in reveal order (reveal #, name, receives #/desc, from).
 - "Gift rankings" card: `stats` as a table plus the "Download results" link, hidden behind "Show rankings"
   on every page load.
-- Test tools (collapsed section at the bottom): Add 5 test guests · Fill test guests' rankings · Start over.
+- "Start over" card: "Reset the draft" (always visible, any phase, with a confirm dialog).
+- Test tools (collapsed section at the bottom): Add 5 test guests · Fill test guests' rankings.
 
 ## TV UX
 
@@ -350,4 +354,6 @@ they reference `/static/base.css`, their own CSS and JS.
   rules. step k → the latest pick big: "Reveal 3 · Dana gets Gift #9
   — cast-iron skillet · brought by Ben" (or "keeps their own gift"), with earlier ones under "Revealed so far".
   At step == total → full board of all picks.
+- Full screen: a "Full screen" button (shown only outside full screen, while the mouse moves), the F key or a
+  double-click. Re-rendering never leaves full screen.
 - Poll every 2 s; if the request fails keep showing the last state.

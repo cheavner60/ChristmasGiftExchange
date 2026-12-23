@@ -865,6 +865,38 @@
     });
   }
 
+  // ---------- TV window ----------
+  var tvWin = null;
+
+  function openTv() {
+    var url = location.origin + '/tv';
+    // Some browsers (Chrome) drop a window out of full screen when another page
+    // focuses it, so leave a TV that's already full screen alone.
+    var full = false;
+    try {
+      var doc = tvWin && !tvWin.closed && tvWin.document;
+      full = !!(doc && (doc.fullscreenElement || doc.webkitFullscreenElement));
+    } catch (e) { /* on an old link or an error page */ }
+    if (full) {
+      showMsg($('tv-msg'), 'The TV screen is already open and full screen.', 'ok', 5000);
+      return;
+    }
+    // An empty URL finds a TV window that's already open without reloading it
+    // (a reload would drop it out of full screen). The size makes it a window, not a tab.
+    var w = null;
+    try { w = window.open('', 'ftd-tv', 'popup,width=1280,height=720'); } catch (e) { /* blocked */ }
+    if (!w) {
+      showMsg($('tv-msg'), 'The browser blocked the TV window. Allow pop-ups for this page and try again, or open ' + url + ' in a new window.', 'error');
+      return;
+    }
+    hideMsg($('tv-msg'));
+    var showing = false;
+    try { showing = w.location.href === url; } catch (e) { /* on an old link or an error page */ }
+    if (!showing) w.location.href = url;
+    tvWin = w;
+    w.focus();
+  }
+
   // ---------- links ----------
   async function copyText(text) {
     try {
@@ -907,7 +939,7 @@
     var origin = location.origin;
     var links = [
       { label: 'Guest link', hint: 'Guests open this on their phones (or scan the QR code on the TV).', url: origin },
-      { label: 'TV link', hint: 'Open this in the browser on the Mac that’s connected to the TV.', url: origin + '/tv' }
+      { label: 'TV link', hint: 'For the TV. On the Mac, use “Open TV screen” near the top of this page.', url: origin + '/tv' }
     ];
     if (state.local_url) links.push({ label: 'Backup address (home Wi-Fi only)', hint: 'If the main link stops working, guests on the home Wi-Fi can use this.', url: state.local_url });
     if (state.local_ip_url) links.push({ label: 'Backup by IP (home Wi-Fi only)', hint: 'Use this if the address above doesn’t open.', url: state.local_ip_url });
@@ -956,7 +988,7 @@
           'The host PIN stays the same. This can’t be undone.'],
         confirmText: 'Yes, delete everything',
         danger: true,
-        onConfirm: function () { doAction('reset', $('tools-msg')); }
+        onConfirm: function () { doAction('reset', $('reset-msg')); }
       });
     });
   }
@@ -1308,6 +1340,7 @@
     initAdd();
     initTools();
     $('next-btn').addEventListener('click', onNext);
+    $('tv-open').addEventListener('click', openTv);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible' && authed) refresh();
     });

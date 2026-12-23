@@ -50,6 +50,10 @@ body[data-phase="reveal"] .btn.next-btn:not([disabled]):hover { background: #946
 
 body.is-busy .js-act[disabled] { cursor: progress; }
 
+/* TV screen: only useful on the computer that's plugged into the TV */
+#tv-msg:not(.hidden) { margin-top: 12px; margin-bottom: 0; }
+@media (hover: none), (max-width: 700px) { .tv-card { display: none; } }
+
 /* Section heads */
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .count-pill {
@@ -145,6 +149,8 @@ table.results { width: 100%; border-collapse: collapse; font-size: .88rem; line-
 }
 .copy-btn { flex: none; min-width: 84px; }
 .copy-btn.copied { background: var(--pine); color: #fff; }
+
+#reset-msg:not(.hidden) { margin-top: 12px; margin-bottom: 0; }
 
 /* Test tools */
 .tools > summary {
