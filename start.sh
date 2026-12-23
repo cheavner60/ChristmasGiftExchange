@@ -312,7 +312,7 @@ else
     done
   fi
 
-  # Don't show the link until it works, so the TV never lands on "server not found".
+  # Don't show the link until it works, so the browser never lands on "server not found".
   printf '%s' "Waiting for the public link to come online..."
   if wait_for_public_link "$URL"; then PUBLIC_OK=1; fi
   say ""
@@ -333,7 +333,7 @@ say "  Backup (same Wi-Fi only):  $BACKUP"
 if [[ "$LOCAL_ONLY" -eq 1 ]]; then
   say "  (Local mode: no public link. Phones must be on this Wi-Fi.)"
 elif [[ "$PUBLIC_OK" -eq 0 ]]; then
-  say "  The public link is taking longer than usual — if the TV page shows an error, wait 30 seconds and reload it."
+  say "  The public link is taking longer than usual — if the admin page shows an error, wait 30 seconds and reload it."
 fi
 say ""
 say "  Press Ctrl-C to stop. The link stops working when you do."
@@ -344,7 +344,7 @@ if command -v pbcopy >/dev/null 2>&1; then
   printf '%s' "$URL" | pbcopy && say "Guest link copied to the clipboard."
 fi
 if [[ "$(uname -s)" == "Darwin" ]] && command -v open >/dev/null 2>&1; then
-  open "$URL/tv" || true
+  open "$URL/admin" || true
 fi
 
 # --- 8. Wait ----------------------------------------------------------------------

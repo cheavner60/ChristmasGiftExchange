@@ -272,7 +272,7 @@ they reference `/static/base.css`, their own CSS and JS.
    to `.tunnel.log`; wait (up to 45 s) for a `https://*.trycloudflare.com` URL to appear in the log.
 8. Print a clear banner: Guest link, TV link (`<url>/tv`), Admin link (`<url>/admin`), Admin PIN (from
    `.admin_pin`), backup local address, and "Press Ctrl-C to stop. The link stops working when you do."
-   Copy the guest link to the clipboard (`pbcopy`) and `open "<url>/tv"` in the default browser.
+   Copy the guest link to the clipboard (`pbcopy`) and `open "<url>/admin"` in the default browser.
 9. `trap` INT/TERM/EXIT to kill both background processes. Then `wait` on the tunnel; if the tunnel exits
    unexpectedly, say so and tell the user to rerun `./start.sh` (data is safe in draft.db).
 10. Support `./start.sh --local` to skip the tunnel (app only, for testing on home Wi-Fi).
@@ -333,6 +333,8 @@ they reference `/static/base.css`, their own CSS and JS.
   Edit (name + description), Enter ranking (ranking phase only; a tap-to-rank panel for that person),
   Remove (confirm).
 - "Add someone without a phone" form (name + description).
+- "TV screen" card (hidden on phones): "Open TV screen" opens `/tv` in its own window, or focuses the one
+  already open without reloading it. If the pop-up is blocked, say so and show the TV link.
 - Links section: Guest link (location.origin), TV link, backup local address(es) from state.
 - After the draft: results table in reveal order (reveal #, name, receives #/desc, from).
 - "Gift rankings" card: `stats` as a table plus the "Download results" link, hidden behind "Show rankings"
@@ -350,4 +352,6 @@ they reference `/static/base.css`, their own CSS and JS.
   rules. step k → the latest pick big: "Reveal 3 · Dana gets Gift #9
   — cast-iron skillet · brought by Ben" (or "keeps their own gift"), with earlier ones under "Revealed so far".
   At step == total → full board of all picks.
+- Full screen: a "Full screen" button (shown only outside full screen, while the mouse moves), the F key or a
+  double-click. Re-rendering never leaves full screen.
 - Poll every 2 s; if the request fails keep showing the last state.

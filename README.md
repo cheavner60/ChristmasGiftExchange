@@ -22,8 +22,9 @@ private folder (`.venv`). After that it starts in a few seconds.
 When it's ready, Terminal shows a box with:
 
 - **Guest link**: what the QR code points to (also copied to your clipboard)
-- **TV link**: opens automatically in your browser; put that window on the TV
-- **Admin link and PIN**: open it on your phone and enter the PIN once
+- **Admin link and PIN**: the admin page opens automatically in your browser; enter the PIN once. It
+  also works on your phone.
+- **TV link**: what the TV shows; open it from the admin page (see the next section)
 - **Backup address**: only for guests on your Wi-Fi if the internet drops
 
 If macOS asks whether Python may accept incoming network connections, click **Allow**. That's only
@@ -32,12 +33,28 @@ needed for the backup address.
 Press **Ctrl-C** in Terminal to stop (closing the Terminal window also works, and if anything is
 left running, the next `./start.sh` cleans it up by itself). The public link stops working right away. Everything entered
 so far is saved in `draft.db`, so running `./start.sh` again picks up where you left off. You'll get
-a new link, so reopen the TV link to get a new QR code.
+a new link and QR code, so close the old TV window and open a new one from the new admin page.
+
+## Put it on the TV
+
+One Mac runs both screens: the admin page on the Mac, and the TV view on the TV over HDMI.
+
+1. Plug in the HDMI cable. In **System Settings > Displays**, set the TV to **Extended display**, not mirrored.
+2. On the admin page, click **Open TV screen**. The TV view opens in its own window.
+3. Drag that window to the TV and click **Full screen** (or press **F**). Move the mouse if the button is hidden.
+4. Run the night from the admin page on the Mac.
+
+To leave full screen, click the TV view and press **Esc** or **F**.
+
+- **The Mac's own screen goes black:** turn on **Displays have separate Spaces** in
+  **System Settings > Desktop & Dock**, then log out and back in.
+- **The TV cuts off the edges:** turn off overscan in the TV's picture settings (often called
+  "Just Scan" or "Screen Fit").
 
 ## Test it by yourself
 
-1. Run `./start.sh`. The TV page opens on the Mac.
-2. On your phone, turn Wi-Fi off and open the **Admin link**. Enter the PIN.
+1. Run `./start.sh`. The admin page opens on the Mac. Enter the PIN and click **Open TV screen**.
+2. On your phone, turn Wi-Fi off and open the **Admin link** to check that it works there too.
 3. Under **Test tools**, tap **Add 5 test guests**.
 4. With a second phone (or a private browser tab), scan the QR on the TV and check in a gift as a real guest.
 5. On the admin page, tap **Start ranking**. Rank the gifts on the guest phone and submit.

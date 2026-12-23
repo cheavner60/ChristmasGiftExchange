@@ -50,6 +50,10 @@ body[data-phase="reveal"] .btn.next-btn:not([disabled]):hover { background: #946
 
 body.is-busy .js-act[disabled] { cursor: progress; }
 
+/* TV screen: only useful on the computer that's plugged into the TV */
+#tv-msg:not(.hidden) { margin-top: 12px; margin-bottom: 0; }
+@media (hover: none), (max-width: 700px) { .tv-card { display: none; } }
+
 /* Section heads */
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .count-pill {

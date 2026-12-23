@@ -588,22 +588,46 @@
     wake();
   }
 
+  function fullscreenEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
+
+  function fullscreenFailed() {
+    document.getElementById('fs-hint').textContent = 'Use View > Enter Full Screen in the menu bar';
+  }
+
+  var lastToggle = 0;
+  function toggleFullscreen() {
+    // A double-click on the button is also two clicks and a dblclick: count it once.
+    var now = Date.now();
+    if (now - lastToggle < 700) return;
+    lastToggle = now;
+    var d = document;
+    var el = d.documentElement;
+    var entering = !fullscreenEl();
+    var fn = entering ? (el.requestFullscreen || el.webkitRequestFullscreen)
+      : (d.exitFullscreen || d.webkitExitFullscreen);
+    var failed = entering ? fullscreenFailed : function () {};
+    if (!fn) { failed(); return; }
+    try {
+      var p = fn.call(entering ? el : d);
+      if (p && p.catch) p.catch(failed);
+    } catch (e) { failed(); }
+  }
+
   function initFullscreen() {
-    // Double-click anywhere toggles full screen (handy on the TV Mac).
-    document.addEventListener('dblclick', function () {
-      var d = document;
-      var el = d.documentElement;
-      var fsEl = d.fullscreenElement || d.webkitFullscreenElement;
-      try {
-        if (!fsEl) {
-          var req = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (req) { var p = req.call(el); if (p && p.catch) p.catch(function () {}); }
-        } else {
-          var ex = d.exitFullscreen || d.webkitExitFullscreen;
-          if (ex) { var q = ex.call(d); if (q && q.catch) q.catch(function () {}); }
-        }
-      } catch (e) { /* ignore */ }
+    // The button, the F key, or a double-click anywhere. Browsers only allow
+    // full screen from a click or key press on this page.
+    document.getElementById('fs-btn').addEventListener('click', toggleFullscreen);
+    document.addEventListener('dblclick', toggleFullscreen);
+    document.addEventListener('keydown', function (e) {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
     });
+    function onChange() {
+      document.body.classList.toggle('is-fs', !!fullscreenEl());
+      runFits();
+    }
+    document.addEventListener('fullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
   }
 
   function init() {
